@@ -47,3 +47,7 @@ Rules differ by country. Where a guide mentions law, access periods or fees, it 
 8. Write down every search, including the ones that found nothing.
 9. Never invent a name, date, place or source. "Unknown" is a good answer.
 10. Before you believe a link, look for the record that would break it.
+
+## Licence
+
+This guide is by [kuffalo](https://github.com/kuffalo) and is shared under the [Creative Commons Attribution 4.0 International licence](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0). You may copy, translate, adapt and share it, including commercially, as long as you give credit, link to the licence and say if you made changes. The full text is in [LICENSE](LICENSE).
