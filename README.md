@@ -1,52 +1,50 @@
-# Family history research: a method you can use on paper
+# Family history research with an AI agent
 
-This set of guides teaches you how to research your family. It is for people with no genealogy experience, from any country, religion or background.
+How to set up an AI agent so that it does careful genealogy: it searches, reads old records, tries to prove itself wrong, writes down where every fact came from, and picks up next week where it left off today.
 
-The guides describe methods, not websites. Every method here works with a pen, a notebook and a visit to a local office. An AI assistant can help you, but you do not need one. See [08-work-with-an-ai-assistant.md](08-work-with-an-ai-assistant.md) if you want to use one.
+This is a working method and a starter project you can copy. It came out of a long real project run this way. Every name and date in the examples is invented.
 
-Every example in these guides is invented. Names, places and dates are placeholders. They are marked as invented where they appear, and they are there to show a method, not to describe a real family.
+It is written for agents that can read and write files on your computer, such as Claude Code. Using a browser and running helper agents makes it much stronger, but one agent working alone can follow it too.
 
-Rules differ by country. Where a guide mentions law, access periods or fees, it says "rules differ by country: check". Check with the office that holds the record.
+## The idea in one minute
 
-## Reading order
+An AI agent is fast, patient and good at old handwriting. It is also able to give you a confident answer with nothing behind it. So the method puts the reliability in the **files and rules**, not in the agent's memory or its confidence.
 
-1. [01-start-at-home.md](01-start-at-home.md): begin with yourself, interview relatives, and collect your family's papers.
-2. [02-organise-your-research.md](02-organise-your-research.md): set up folders, numbering, file names and blank forms.
-3. [03-weigh-the-evidence.md](03-weigh-the-evidence.md): decide how sure you can be of each fact and each link.
-4. [04-search-well.md](04-search-well.md): plan searches so they answer one question at a time.
-5. [05-read-old-records.md](05-read-old-records.md): read old handwriting and foreign languages, and know what each kind of record tells you.
-6. [06-break-through-brick-walls.md](06-break-through-brick-walls.md): what to do when the search stops.
-7. [07-write-to-archives.md](07-write-to-archives.md): ask for records by letter, and visit an archive.
-8. [08-work-with-an-ai-assistant.md](08-work-with-an-ai-assistant.md): use an AI assistant safely and check its work.
-9. [09-privacy-and-ethics.md](09-privacy-and-ethics.md): protect living people, handle painful finds, and respect copyright.
-10. [10-share-the-story.md](10-share-the-story.md): turn your facts into a story that other people can read.
-11. [checklists.md](checklists.md): one-page checklists for the moments that matter.
-12. [glossary.md](glossary.md): plain definitions of the terms used in these guides.
+- **Rules file:** the agent reads it at the start of every session.
+- **Plain text records:** the tree, sources, searches and doubts are Markdown tables that you and the agent can both read.
+- **One curator:** the main agent decides what goes into the tree. Search agents only report.
+- **Evidence first:** nothing is called Confirmed until the curator has looked at the record image.
+- **A checker script:** it stops when the files contradict each other.
+- **A handover note:** the next session starts from it.
 
-## The first weekend
+## Quick start
 
-**Saturday morning.** Write down what you know about yourself: full name, date and place of birth, and your parents' full names. Mark each fact with where it came from.
+1. Copy everything inside [starter/](starter/) into a new, empty folder. Use a private repository, or none. Your files will name living people.
+2. Fill in `intake.md` with what you know. Put photos and scans of family papers in `evidence/`.
+3. Open the folder with your agent. The rules are in `CLAUDE.md`, which Claude Code reads by itself. If your tool looks for another file name, such as `AGENTS.md`, rename it.
+4. Paste the [first session prompt](prompts.md#first-session).
+5. At the end, ask for the handover. Next time, start with the [next session prompt](prompts.md#every-later-session).
 
-**Saturday afternoon.** Ask one older relative three questions from [01-start-at-home.md](01-start-at-home.md). Write the answers in their words, with the date and the name of the person who answered.
+## The guide
 
-**Sunday morning.** Find every paper, photo and envelope you can. Photograph each one, front and back.
+| | File | What it covers |
+|---|---|---|
+| 1 | [How it works](guide/01-how-it-works.md) | Who does what, and the loop every session follows |
+| 2 | [Set up the project](guide/02-set-up.md) | What each file is for, numbering, file names, Git |
+| 3 | [Evidence rules](guide/03-evidence-rules.md) | Confirmed, Likely, Hypothesis, and what earns each |
+| 4 | [Plan searches](guide/04-plan-searches.md) | One question per search, testing indexes, honest "nothing" |
+| 5 | [Read records](guide/05-read-records.md) | Getting a dependable reading from a page image |
+| 6 | [Brief search agents](guide/06-brief-search-agents.md) | Splitting work, writing briefs, choosing models |
+| 7 | [Verify and file](guide/07-verify-and-file.md) | What the curator does with a report |
+| 8 | [Break brick walls](guide/08-break-brick-walls.md) | Where to send agents when the direct search fails |
+| 9 | [Limits and safety](guide/09-limits-and-safety.md) | Logins, blocked sites, living people, what needs a yes |
+| 10 | [What goes wrong](guide/10-what-goes-wrong.md) | Common agent mistakes and the rule that catches each |
 
-**Sunday afternoon.** Make the folders described in [02-organise-your-research.md](02-organise-your-research.md). Name each photo. Write a one-line note for each.
+[prompts.md](prompts.md) has prompts to copy for each stage.
 
-**Sunday evening.** Write down three questions you want to answer next. Pick the one that is easiest to check. That is your first search.
+## What you still do
 
-## The ten rules
-
-1. Start with a person you know, and work back one generation at a time.
-2. Write the question down before you search.
-3. A parent and child link is proved only by a record that names both of them.
-4. Keep the original record, or the best image of it, and note where it came from.
-5. Family trees and family stories are hints until a record supports them.
-6. Copies, indexes and transcriptions are hints. Find the original.
-7. A matching name is not a matching person. Check age, place, spouse and children.
-8. Write down every search, including the ones that found nothing.
-9. Never invent a name, date, place or source. "Unknown" is a good answer.
-10. Before you believe a link, look for the record that would break it.
+The agent can't do everything, and some things it shouldn't. You log in to sites, approve anything that is sent, posted or paid for, ask relatives, and visit archives. You also decide what gets shared. Everything else can be the agent's job, as long as you can check it.
 
 ## Licence
 

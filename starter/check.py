@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Checks that the research files agree with each other. Changes nothing.
+
+    python3 check.py              check everything
+    python3 check.py --sponsors   also list godparent surnames that come back
+
+Errors must be fixed. Warnings are worth a look.
+"""
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+READ_WORDS = {"Full", "Listed", "Part", "Skimmed", "Index", "Blocked"}
+KINDS = {"Original", "Copy", "Index", "Compiled"}
+errors, warnings = [], []
+
+
+def rows(name, width):
+    """Table rows in a file as (line number, cells), without the heading row."""
+    path = HERE / name
+    if not path.exists():
+        errors.append(f"{name}: file is missing")
+        return []
+    found, in_table = [], False
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip().startswith("|"):
+            in_table = False
+            continue
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:]]
+        if cells and not cells[-1]:
+            cells.pop()             # what follows the closing bar
+        if not in_table:            # the first row of a table is its heading
+            in_table = True
+            continue
+        if all(re.fullmatch(r":?-+:?", c) for c in cells):
+            continue
+        if len(cells) != width:
+            errors.append(f"{name}:{number}: {len(cells)} columns, expected {width}")
+            continue
+        if any(cells):
+            found.append((number, cells))
+    return found
+
+
+def year(text):
+    match = re.search(r"\b(1[0-9]{3}|20[0-9]{2})\b", text)
+    return int(match.group()) if match else None
+
+
+def source_numbers(text):
+    return re.findall(r"\bS\d+\b", text)
+
+
+def load_people(name):
+    people = {}
+    for line, cells in rows(name, 7):
+        if not cells[0].isdigit() or int(cells[0]) < 1:
+            errors.append(f"{name}:{line}: '{cells[0]}' is not an ancestor number")
+            continue
+        number = int(cells[0])
+        if number in people:
+            errors.append(f"{name}:{line}: no. {number} is used twice")
+        people[number] = dict(where=f"{name}:{line}", name=cells[1], born=cells[2],
+                              died=cells[4], link=cells[5], sources=source_numbers(cells[6]))
+    return people
+
+
+def check_sources():
+    sources, listed = {}, set()
+    for line, cells in rows("sources.md", 7):
+        number = cells[0]
+        if not re.fullmatch(r"S\d+", number):
+            errors.append(f"sources.md:{line}: '{number}' is not a source number")
+            continue
+        if number in sources:
+            errors.append(f"sources.md:{line}: {number} is used twice")
+        if cells[4] not in KINDS:
+            errors.append(f"sources.md:{line}: Kind must be one of {', '.join(sorted(KINDS))}")
+        if cells[5] not in ("Yes", "No"):
+            errors.append(f"sources.md:{line}: Seen must be Yes or No")
+        sources[number] = dict(kind=cells[4], seen=cells[5] == "Yes")
+        for file in re.findall(r"`([^`]+)`", cells[6]):
+            listed.add(file)
+            if not (HERE / "evidence" / file).is_file():
+                errors.append(f"sources.md:{line}: evidence/{file} is not there")
+    text = (HERE / "sources.md").read_text(encoding="utf-8") if (HERE / "sources.md").exists() else ""
+    free = re.search(r"Next free number: S(\d+)", text)
+    highest = max((int(s[1:]) for s in sources), default=0)
+    if free and int(free.group(1)) != highest + 1:
+        errors.append(f"sources.md: next free number should be S{highest + 1}")
+    folder = HERE / "evidence"
+    for path in sorted(folder.rglob("*")) if folder.exists() else []:
+        name = path.relative_to(folder).as_posix()
+        if path.is_file() and not path.name.startswith(".") and name != "README.md" and name not in listed:
+            warnings.append(f"evidence/{name} is not listed in sources.md")
+    return sources
+
+
+def check_people(tree, guesses, sources, repeats, doubted):
+    for number in sorted(tree.keys() & guesses.keys()):
+        errors.append(f"no. {number} is in both tree.md and hypotheses.md")
+    everyone = {**guesses, **tree}
+    for number, person in sorted(everyone.items()):
+        where, link = person["where"], person["link"]
+        guess = number in guesses and number not in tree
+        for source in person["sources"]:
+            if source not in sources:
+                errors.append(f"{where}: {source} is not in sources.md")
+        if number > 1 and number // 2 not in (everyone if guess else tree):
+            errors.append(f"{where}: no. {number} has no child, no. {number // 2} is missing")
+        if guess:
+            if not link.startswith("Hypothesis:"):
+                errors.append(f"{where}: the link must start with 'Hypothesis:' and say what would settle it")
+        elif number == 1:
+            if link != "Start":
+                errors.append(f"{where}: the link for no. 1 must be 'Start'")
+        elif link in ("Confirmed", "Confirmed (several records)"):
+            known = [s for s in dict.fromkeys(person["sources"]) if s in sources]
+            solid = [s for s in known if sources[s]["kind"] in ("Original", "Copy") and sources[s]["seen"]]
+            apart = [s for s in solid if s not in repeats]
+            if not solid:
+                errors.append(f"{where}: Confirmed, but no original or copy that has been seen")
+            elif "several" in link and len(apart) < 2:
+                errors.append(f"{where}: 'several records', but fewer than two that were made separately")
+        elif re.match(r"Likely: \S", link):
+            if number not in doubted:
+                errors.append(f"{where}: Likely, but doubts.md has no row for no. {number}")
+        else:
+            errors.append(f"{where}: the link must be Confirmed, Confirmed (several records) or 'Likely: what is missing'")
+        born, died = year(person["born"]), year(person["died"])
+        if born and died and died < born:
+            errors.append(f"{where}: died {died}, before being born in {born}")
+        child = everyone.get(number // 2) if number > 1 else None
+        child_born = year(child["born"]) if child else None
+        if born and child_born:
+            age, oldest = child_born - born, 50 if number % 2 else 75
+            if age < 15 or age > oldest:
+                (errors if age <= 0 else warnings).append(f"{where}: aged about {age} when no. {number // 2} was born")
+        if died and child_born and child_born > died + (0 if number % 2 else 1):
+            errors.append(f"{where}: died {died}, but no. {number // 2} was born in {child_born}")
+    for number in sorted(doubted):
+        if number not in tree or not tree[number]["link"].startswith("Likely"):
+            warnings.append(f"doubts.md: no. {number} is no longer a Likely link, so its row can go")
+
+
+def check_log():
+    for line, cells in rows("search-log.md", 6):
+        result, how = cells[4], cells[5]
+        if how not in READ_WORDS:
+            errors.append(f"search-log.md:{line}: Read must be one of {', '.join(sorted(READ_WORDS))}")
+        if how == "Index" and result.lower().startswith("nothing") and "Test:" not in result:
+            errors.append(f"search-log.md:{line}: empty index search with no 'Test:'")
+
+
+def show_sponsors():
+    seen = defaultdict(list)
+    for _, cells in rows("sponsors.md", 6):
+        surnames = {n.split()[-1] for n in cells[4].split(";") if n.strip()}
+        for surname in surnames:
+            seen[surname].append(f"{cells[0]} {cells[1]} ({cells[2]})")
+    for surname, events in sorted(seen.items(), key=lambda item: -len(item[1])):
+        if len(events) > 1:
+            print(f"{surname}: {len(events)} times: " + "; ".join(events))
+
+
+def main():
+    sources = check_sources()
+    repeats = set()
+    for line, cells in rows("origins.md", 4):
+        repeats.update(source_numbers(cells[0]))
+        for source in source_numbers(cells[0] + " " + cells[2]):
+            if source not in sources:
+                errors.append(f"origins.md:{line}: {source} is not in sources.md")
+    doubted = set()
+    for line, cells in rows("doubts.md", 5):
+        doubted.update(int(n) for n in re.findall(r"\d+", cells[0]))
+        if cells[3] not in ("Yes", "Partly", "No"):
+            errors.append(f"doubts.md:{line}: Looked for must be Yes, Partly or No")
+    tree, guesses = load_people("tree.md"), load_people("hypotheses.md")
+    check_people(tree, guesses, sources, repeats, doubted)
+    check_log()
+    if "--sponsors" in sys.argv:
+        show_sponsors()
+    for text in warnings:
+        print("look at:", text)
+    for text in errors:
+        print("ERROR:  ", text)
+    print(f"{len(tree)} ancestors, {len(guesses)} hypotheses, {len(sources)} sources: "
+          f"{len(errors)} errors, {len(warnings)} to look at")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
