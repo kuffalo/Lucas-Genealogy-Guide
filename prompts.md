@@ -5,11 +5,11 @@ Change the parts in square brackets. They assume the files from [starter/](start
 ## First session
 
 ```text
-Read CLAUDE.md and follow it for the whole project. Then read intake.md and look at every file in evidence/.
+Read CLAUDE.md and follow it for the whole project. Then read intake.md, and living.md if there is one, and look at every file in evidence/ and private/.
 
 Do not search anything yet. First:
-1. Number the people we can already name and fill in tree.md, using only what the papers in evidence/ show.
-2. Give each paper a source number in sources.md.
+1. Number the people we can already name and fill in tree.md, using only what the papers show. For living people write only "Living" there, and keep the rest in living.md.
+2. Give each paper in evidence/ a source number in sources.md. List papers in private/ in living.md instead.
 3. Put anything I was only told in hypotheses.md or leads.md, not in the tree.
 4. List the five best leads in leads.md, weakest important link first.
 5. Run python3 check.py and fix what it finds.
@@ -20,7 +20,7 @@ Then tell me in plain words what is proved, what is not, and which lead you woul
 ## Every later session
 
 ```text
-Read CLAUDE.md, HANDOFF.md, intake.md, tree.md, leads.md and search-log.md. Tell me in a few lines where we stopped. Then work on the top open lead.
+Read CLAUDE.md, HANDOFF.md, intake.md, living.md if there is one, tree.md, leads.md and search-log.md. Tell me in a few lines where we stopped. Then work on the top open lead.
 ```
 
 ## Brief for a search agent

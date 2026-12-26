@@ -9,6 +9,7 @@ Copy the contents of [starter/](../starter/) into an empty folder. Every file ha
 | `CLAUDE.md` | The standing rules. The agent reads them every session |
 | `AGENT-RULES.md` | The rules every search agent reads before it starts |
 | `intake.md` | What you know, and what you were only told |
+| `living.md` | Names and details of living people. You create it, and Git ignores it |
 | `HANDOFF.md` | Where the last session stopped and what comes next |
 | `tree.md` | One row per proved or likely ancestor |
 | `hypotheses.md` | Possible ancestors, kept out of the tree |
@@ -22,6 +23,8 @@ Copy the contents of [starter/](../starter/) into an empty folder. Every file ha
 | `namesakes.md` | People ruled out |
 | `evidence/` | Images of records |
 | `check.py` | The checker. Needs Python 3 and nothing else |
+
+To see the tables filled in, look at the [example family](../example/).
 
 You can add files later, such as a timeline, a list of places or a list of brothers and sisters. Add one when you have a use for it.
 
@@ -47,8 +50,9 @@ In the source row, write enough for a stranger to find the page again: archive, 
 
 Version control lets you see what the agent changed and undo it.
 
-- Keep the repository **private**. It will name living people.
-- Keep private papers out of it completely. The starter's `.gitignore` leaves out `private/` and `living.md`.
+- Keep the repository **private**. Family papers hold details that relatives may not want shared.
+- Keep living people out of it completely. The tree and intake files say only `Living`. Names and details go in `living.md`, and papers in `private/`. The starter's `.gitignore` leaves out both.
+- Check that `.gitignore` was copied with the other files. Its name starts with a dot, so some file windows hide it.
 - Tell the agent to commit only when you ask, and to say what is in the commit.
 - Commit before any large change to the files.
 

@@ -19,11 +19,13 @@ An AI agent is fast, patient and good at old handwriting. It is also able to giv
 
 ## Quick start
 
-1. Copy everything inside [starter/](starter/) into a new, empty folder. Use a private repository, or none. Your files will name living people.
-2. Fill in `intake.md` with what you know. Put photos and scans of family papers in `evidence/`.
+1. Copy everything inside [starter/](starter/) into a new, empty folder. Include the hidden file `.gitignore`. Use a private repository, or none.
+2. Fill in `intake.md` with what you know about the dead. Put living people in a new file, `living.md`, and their papers in `private/`. Git ignores both. Put the other photos and scans in `evidence/`.
 3. Open the folder with your agent. The rules are in `CLAUDE.md`, which Claude Code reads by itself. If your tool looks for another file name, such as `AGENTS.md`, rename it.
 4. Paste the [first session prompt](prompts.md#first-session).
 5. At the end, ask for the handover. Next time, start with the [next session prompt](prompts.md#every-later-session).
+
+To see what filled-in files look like, open the [example family](example/). It is invented.
 
 ## The guide
 

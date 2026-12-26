@@ -39,12 +39,16 @@ The starter's `check.py` reads the tables and stops when they contradict each ot
 - a parent whose child isn't in the tree
 - a Confirmed link with no original or copy that someone has seen
 - "several records" resting on copies of one record
-- a Likely link with nothing in `doubts.md`
+- a Likely link with no source, or with nothing in `doubts.md`
+- a guess that rests on another guess
 - an empty index search with no test
+- a person who may still be living described in a file that Git keeps
 - a source number that doesn't exist, or an evidence file that isn't there
 - a parent who was too young, or someone who died before they were born
 
 It can't tell whether a reading is right. It does catch the slips that build up when an agent edits fifteen tables over many weeks. When a new kind of slip gets through, have the agent add a check for it.
+
+Try it on the [example family](../example/): `python3 starter/check.py example`.
 
 If you also build a chart, map or web page from the files, generate it with a script and run the checker first. Never edit the generated page by hand.
 

@@ -3,7 +3,7 @@
 Goal: trace the direct ancestors of the person in `intake.md` and prove each link with records.
 
 ## Start of every session
-Read `HANDOFF.md`, `intake.md`, `tree.md`, `leads.md` and `search-log.md`. Unless told otherwise, work on the top open lead.
+Read `HANDOFF.md`, `intake.md`, `living.md` if there is one, `tree.md`, `leads.md` and `search-log.md`. Unless told otherwise, work on the top open lead.
 
 ## Evidence
 Label every statement and give its source number:
@@ -43,7 +43,7 @@ Label every statement and give its source number:
 Update these as you go, not at the end. After editing, run `python3 check.py` and fix every error.
 
 ## Limits
-- Living people: do not search for them beyond what the user supplies. Keep them out of web forms, letters and anything public. Their details go only in `living.md` or `private/`, which Git ignores.
+- Living people: do not search for them beyond what the user supplies. Keep them out of web forms, letters and anything public. Their details go only in `living.md` or `private/`, which Git ignores. In every other file, write `Living` and the tree number.
 - Ask before sending, posting, uploading, paying, or creating an account. A yes covers that one thing.
 - The user does all logins, consent notices and "are you human" checks. Never ask for a password.
 - Follow each site's terms. If they forbid AI agents or automated access, do not use the site.

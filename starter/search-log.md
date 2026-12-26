@@ -10,7 +10,7 @@ Every search, including those that found nothing. Check here before searching.
 - **Index**: a name list or database was searched, not the pages.
 - **Blocked**: some or all of it would not open.
 
-An Index row that found nothing starts its Result with "Nothing" and must include "Test: found X" or "Test: failed".
+The Result of an Index row starts with "Found" or "Nothing". "Nothing" must include "Test: found X" or "Test: failed".
 
 | Date | Person | Site or archive | Searched | Result | Read |
 |---|---|---|---|---|---|

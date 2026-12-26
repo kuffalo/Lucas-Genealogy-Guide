@@ -30,7 +30,7 @@ Being blocked is an answer. The agent reports it and doesn't look for a way roun
 
 - Don't search for them, beyond what you supply yourself.
 - Keep their names and details out of search forms, letters and public pages.
-- Keep them in a file that is never committed or shared.
+- Keep them in `living.md` and `private/`, which are never committed or shared. Everywhere else, write `Living` and the tree number.
 - Newspaper notices, passenger lists and family books name living people too. Check before you file or share one.
 
 Each agent needs this rule in its own brief. A helper hasn't read your conversation.

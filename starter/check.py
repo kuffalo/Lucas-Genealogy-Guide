@@ -3,17 +3,23 @@
 
     python3 check.py              check everything
     python3 check.py --sponsors   also list godparent surnames that come back
+    python3 check.py FOLDER       check the files in another folder
 
 Errors must be fixed. Warnings are worth a look.
 """
 import re
 import sys
 from collections import defaultdict
+from datetime import date
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+FOLDERS = [a for a in sys.argv[1:] if not a.startswith("-")]
+HERE = Path(FOLDERS[0] if FOLDERS else __file__).resolve()
+if not FOLDERS:
+    HERE = HERE.parent
 READ_WORDS = {"Full", "Listed", "Part", "Skimmed", "Index", "Blocked"}
 KINDS = {"Original", "Copy", "Index", "Compiled"}
+LIVING_YEARS = 110              # born later than this many years ago, no death: may be living
 errors, warnings = [], []
 
 
@@ -63,7 +69,8 @@ def load_people(name):
         if number in people:
             errors.append(f"{name}:{line}: no. {number} is used twice")
         people[number] = dict(where=f"{name}:{line}", name=cells[1], born=cells[2],
-                              died=cells[4], link=cells[5], sources=source_numbers(cells[6]))
+                              died=cells[4], link=cells[5], sources=source_numbers(cells[6]),
+                              details=any(cells[2:5]) or bool(cells[6]))
     return people
 
 
@@ -110,6 +117,13 @@ def check_people(tree, guesses, sources, repeats, doubted):
                 errors.append(f"{where}: {source} is not in sources.md")
         if number > 1 and number // 2 not in (everyone if guess else tree):
             errors.append(f"{where}: no. {number} has no child, no. {number // 2} is missing")
+        if person["name"] == "Living":
+            if guess or link != ("Start" if number == 1 else "Living") or person["details"]:
+                errors.append(f"{where}: a living person's row holds only the number, 'Living' and the link "
+                              f"'{'Start' if number == 1 else 'Living'}'. The rest goes in living.md")
+            continue
+        if guess and number // 2 in guesses and number // 2 not in tree:
+            warnings.append(f"{where}: this guess rests on another guess, no. {number // 2}. Settle that one first")
         if guess:
             if not link.startswith("Hypothesis:"):
                 errors.append(f"{where}: the link must start with 'Hypothesis:' and say what would settle it")
@@ -125,11 +139,16 @@ def check_people(tree, guesses, sources, repeats, doubted):
             elif "several" in link and len(apart) < 2:
                 errors.append(f"{where}: 'several records', but fewer than two that were made separately")
         elif re.match(r"Likely: \S", link):
+            if not person["sources"]:
+                errors.append(f"{where}: Likely, but no source number")
             if number not in doubted:
                 errors.append(f"{where}: Likely, but doubts.md has no row for no. {number}")
         else:
             errors.append(f"{where}: the link must be Confirmed, Confirmed (several records) or 'Likely: what is missing'")
         born, died = year(person["born"]), year(person["died"])
+        if born and not person["died"] and born > date.today().year - LIVING_YEARS:
+            errors.append(f"{where}: born {born} and no death, so may be living. Move the details to living.md, "
+                          "or write 'yes, date unknown' under Died")
         if born and died and died < born:
             errors.append(f"{where}: died {died}, before being born in {born}")
         child = everyone.get(number // 2) if number > 1 else None
@@ -150,8 +169,22 @@ def check_log():
         result, how = cells[4], cells[5]
         if how not in READ_WORDS:
             errors.append(f"search-log.md:{line}: Read must be one of {', '.join(sorted(READ_WORDS))}")
-        if how == "Index" and result.lower().startswith("nothing") and "Test:" not in result:
-            errors.append(f"search-log.md:{line}: empty index search with no 'Test:'")
+        if how != "Index":
+            continue
+        plain = result.replace("*", "")
+        if not re.match(r"(Found|Nothing)\b", plain):
+            errors.append(f"search-log.md:{line}: the Result of an Index row must start with 'Found' or 'Nothing'")
+        elif plain.startswith("Nothing") and not re.search(r"Test: (found \w|failed\b)", plain):
+            errors.append(f"search-log.md:{line}: empty index search. Add 'Test: found X' or 'Test: failed'")
+
+
+def check_private():
+    """Living people's details must be in places that Git ignores."""
+    path = HERE / ".gitignore"
+    ignored = path.read_text(encoding="utf-8").split() if path.exists() else []
+    for name in ("living.md", "private/"):
+        if (HERE / name).exists() and name not in ignored:
+            errors.append(f"{name} is here, but .gitignore does not list it, so Git would keep it")
 
 
 def show_sponsors():
@@ -175,12 +208,16 @@ def main():
                 errors.append(f"origins.md:{line}: {source} is not in sources.md")
     doubted = set()
     for line, cells in rows("doubts.md", 5):
-        doubted.update(int(n) for n in re.findall(r"\d+", cells[0]))
+        if re.fullmatch(r"\d+(, ?\d+)*", cells[0]):
+            doubted.update(int(n) for n in cells[0].split(","))
+        else:
+            errors.append(f"doubts.md:{line}: No. must hold only ancestor numbers, such as 4 or 4, 5")
         if cells[3] not in ("Yes", "Partly", "No"):
             errors.append(f"doubts.md:{line}: Looked for must be Yes, Partly or No")
     tree, guesses = load_people("tree.md"), load_people("hypotheses.md")
     check_people(tree, guesses, sources, repeats, doubted)
     check_log()
+    check_private()
     if "--sponsors" in sys.argv:
         show_sponsors()
     for text in warnings:
