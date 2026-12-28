@@ -23,11 +23,23 @@ Mark uncertain letters with `[?]`, and give the alternative: "Sampel [?], could 
 
 Watch for:
 
-- **Reading what it expects.** An agent told to look for "Sample" will see "Sample". For an important entry, get a second reading from an agent that hasn't been told the name.
+- **Reading what it expects.** An agent told to look for "Sample" will see "Sample". For an important entry, get a [blind second reading](#the-blind-second-reading).
 - **Numbers.** 1 and 7, 3 and 8, 4 and 9. Check dates against the entries on either side, since most books run in date order.
 - **Ages.** Subtract, and see whether the birth year fits.
 - **Surname endings.** Some languages add an ending for women or for grammar.
 - **Relationship words.** "Widow of", "son of the late" and "stepson" change everything. Look the word up, don't guess it.
+
+## The blind second reading
+
+An agent that knows the name you hope for is a poor judge of a blurred one. So is the curator. Before a link is Confirmed on one record alone, and before someone is ruled out, a second agent reads the entry without knowing whose it is.
+
+1. Run `python3 blind.py` with a new folder outside the project and the images. It copies them under numbers, in random order, with the reader's rules.
+2. Mix in a few images that don't matter, so that the choice gives nothing away.
+3. Start a fresh agent. Tell it only the folder, and to follow `BLIND-READING.md`. Ask "What does this entry say?" and nothing else.
+4. Compare the readings yourself, using `blind-key.md`.
+5. If they agree, write `Blind` under Seen in `sources.md`. If they don't, keep both readings and leave the link at Likely until the difference is settled.
+
+Names leak easily. Look for them in file names, in the rules file the agent loads by itself, in commit titles, and in your own brief. A reading made after a leak still helps, but it isn't blind, so don't count it as one.
 
 ## What each record tends to give
 

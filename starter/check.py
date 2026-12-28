@@ -3,11 +3,14 @@
 
     python3 check.py              check everything
     python3 check.py --sponsors   also list godparent surnames that come back
+    python3 check.py --weak       also rank the Likely links by how many people rest on them
+    python3 check.py --claims     also list the big claims made since the last commit
     python3 check.py FOLDER       check the files in another folder
 
 Errors must be fixed. Warnings are worth a look.
 """
 import re
+import subprocess
 import sys
 from collections import defaultdict
 from datetime import date
@@ -18,9 +21,17 @@ HERE = Path(FOLDERS[0] if FOLDERS else __file__).resolve()
 if not FOLDERS:
     HERE = HERE.parent
 READ_WORDS = {"Full", "Listed", "Part", "Skimmed", "Index", "Blocked"}
-KINDS = {"Original", "Copy", "Index", "Compiled"}
+KINDS = {"Original", "Copy", "Index", "Compiled", "Told"}
+SEEN = {"Yes", "Blind", "No"}
 LIVING_YEARS = 110              # born later than this many years ago, no death: may be living
 errors, warnings = [], []
+
+
+def split_row(line):
+    cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:]]
+    if cells and not cells[-1]:
+        cells.pop()                 # what follows the closing bar
+    return cells
 
 
 def rows(name, width):
@@ -34,9 +45,7 @@ def rows(name, width):
         if not line.strip().startswith("|"):
             in_table = False
             continue
-        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:]]
-        if cells and not cells[-1]:
-            cells.pop()             # what follows the closing bar
+        cells = split_row(line)
         if not in_table:            # the first row of a table is its heading
             in_table = True
             continue
@@ -85,9 +94,9 @@ def check_sources():
             errors.append(f"sources.md:{line}: {number} is used twice")
         if cells[4] not in KINDS:
             errors.append(f"sources.md:{line}: Kind must be one of {', '.join(sorted(KINDS))}")
-        if cells[5] not in ("Yes", "No"):
-            errors.append(f"sources.md:{line}: Seen must be Yes or No")
-        sources[number] = dict(kind=cells[4], seen=cells[5] == "Yes")
+        if cells[5] not in SEEN:
+            errors.append(f"sources.md:{line}: Seen must be Yes, Blind or No")
+        sources[number] = dict(kind=cells[4], seen=cells[5] in ("Yes", "Blind"), blind=cells[5] == "Blind")
         for file in re.findall(r"`([^`]+)`", cells[6]):
             listed.add(file)
             if not (HERE / "evidence" / file).is_file():
@@ -138,13 +147,18 @@ def check_people(tree, guesses, sources, repeats, doubted):
                 errors.append(f"{where}: Confirmed, but no original or copy that has been seen")
             elif "several" in link and len(apart) < 2:
                 errors.append(f"{where}: 'several records', but fewer than two that were made separately")
+            elif "several" not in link and not any(sources[s]["blind"] for s in solid):
+                warnings.append(f"{where}: Confirmed, but no record behind it has had a blind second reading")
+        elif link == "Confirmed (family)":
+            if not any(sources[s]["kind"] == "Told" for s in person["sources"] if s in sources):
+                errors.append(f"{where}: Confirmed (family), but no source of the kind Told")
         elif re.match(r"Likely: \S", link):
             if not person["sources"]:
                 errors.append(f"{where}: Likely, but no source number")
             if number not in doubted:
                 errors.append(f"{where}: Likely, but doubts.md has no row for no. {number}")
         else:
-            errors.append(f"{where}: the link must be Confirmed, Confirmed (several records) or 'Likely: what is missing'")
+            errors.append(f"{where}: the link must be Confirmed, Confirmed (several records), Confirmed (family) or 'Likely: what is missing'")
         born, died = year(person["born"]), year(person["died"])
         if born and not person["died"] and born > date.today().year - LIVING_YEARS:
             errors.append(f"{where}: born {born} and no death, so may be living. Move the details to living.md, "
@@ -198,6 +212,51 @@ def show_sponsors():
             print(f"{surname}: {len(events)} times: " + "; ".join(events))
 
 
+def show_weak(tree, guesses, doubted):
+    """The first weak step on each way up from no. 1, with the number of people who rest on it."""
+    def firm(number):
+        while number > 1:
+            if number not in tree or tree[number]["link"].startswith("Likely"):
+                return False
+            number //= 2
+        return True
+
+    def behind(number):
+        return sum(1 for other in tree.keys() | guesses.keys() if other > number
+                   and other >> (other.bit_length() - number.bit_length()) == number)
+
+    first = [n for n in tree if tree[n]["link"].startswith("Likely") and firm(n // 2)]
+    for number in sorted(first, key=lambda n: (-behind(n), n)):
+        print(f"WEAK:    no. {number} {tree[number]['name']}: {behind(number)} rest on it. "
+              f"Tried to break it: {doubted.get(number, 'no row')}")
+
+
+def show_claims(tree):
+    """Changes since the last commit that the user should approve first."""
+    def before(name):
+        run = subprocess.run(["git", "show", f"HEAD:./{name}"], cwd=HERE, capture_output=True, text=True)
+        if run.returncode:
+            sys.exit(f"--claims needs a last commit that holds {name}: {run.stderr.strip()}")
+        return [split_row(line) for line in run.stdout.splitlines() if line.strip().startswith("|")]
+
+    old = {int(c[0]): c for c in before("tree.md") if len(c) == 7 and c[0].isdigit()}
+    for number in sorted(tree.keys() | old.keys()):
+        now, then = tree.get(number), old.get(number)
+        if not then:
+            print(f"CLAIM:   new in the tree: no. {number} {now['name']}")
+        elif not now:
+            print(f"CLAIM:   taken out: no. {number} {then[1]}")
+        else:
+            if now["name"] != then[1]:
+                print(f"CLAIM:   renamed: no. {number} {then[1]} is now {now['name']}")
+            if now["link"].startswith("Confirmed") and not then[5].startswith("Confirmed"):
+                print(f"CLAIM:   raised to Confirmed: no. {number} {now['name']}")
+    known = {(c[0], c[1]) for c in before("namesakes.md") if len(c) == 6 and c[4] == "Ruled out"}
+    for _, cells in rows("namesakes.md", 6):
+        if cells[4] == "Ruled out" and (cells[0], cells[1]) not in known:
+            print(f"CLAIM:   ruled out: {cells[1]}, as no. {cells[0]}")
+
+
 def main():
     sources = check_sources()
     repeats = set()
@@ -206,10 +265,10 @@ def main():
         for source in source_numbers(cells[0] + " " + cells[2]):
             if source not in sources:
                 errors.append(f"origins.md:{line}: {source} is not in sources.md")
-    doubted = set()
+    doubted = {}
     for line, cells in rows("doubts.md", 5):
         if re.fullmatch(r"\d+(, ?\d+)*", cells[0]):
-            doubted.update(int(n) for n in cells[0].split(","))
+            doubted.update((int(n), cells[3]) for n in cells[0].split(","))
         else:
             errors.append(f"doubts.md:{line}: No. must hold only ancestor numbers, such as 4 or 4, 5")
         if cells[3] not in ("Yes", "Partly", "No"):
@@ -220,6 +279,10 @@ def main():
     check_private()
     if "--sponsors" in sys.argv:
         show_sponsors()
+    if "--weak" in sys.argv:
+        show_weak(tree, guesses, doubted)
+    if "--claims" in sys.argv:
+        show_claims(tree)
     for text in warnings:
         print("look at:", text)
     for text in errors:

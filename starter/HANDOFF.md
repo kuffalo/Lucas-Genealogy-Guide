@@ -1,6 +1,6 @@
 # Handover
 
-Written so that a session with no memory of the last one can carry on. Keep it to one page.
+Written so that a session with no memory of the last one can carry on. Keep it to one page. It says how things stand today. Searches belong in `search-log.md`, and the user's decisions in `standing-orders.md`.
 
 **Date:**
 

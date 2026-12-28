@@ -26,6 +26,14 @@ Godparents and witnesses were often relatives. When `sponsors.md` shows the same
 
 People often moved together. If your family's origin is unknown, find the origin of the neighbours who arrived in the same year, then read that parish.
 
+## Ask who is missing
+
+Go through the books you have read in full and ask who should have been in them. A couple with a child every two years and then a gap of five may have lived somewhere else for a while. A man who married here and has no baptism here came from another parish. The gap tells you which years and which place to look at next.
+
+## Try the newspapers
+
+Obituaries, anniversaries and accident reports name brothers, sisters, birthplaces and maiden names that no register gives. Search for the relatives as well as the ancestor. Save the whole article with the paper's name, date and page, not only the lines you wanted. An obituary is what a family remembered, so count it as one teller.
+
 ## Rebuild the whole village
 
 For a small place, have an agent collect every family of the surname from the books and sort them into households. This separates people of the same name, and often shows that only one couple could be the parents. It gives you Likely, not Confirmed. Say which couples were ruled out and why.
@@ -36,7 +44,7 @@ Your log is a list of new leads:
 
 - Searches marked Skimmed, Part or Blocked were never finished.
 - Index searches with no test prove nothing.
-- Old searches used the spellings and places you knew then. You know more now.
+- Old searches used the spellings, dates and places you knew then. If one of those has been corrected, the search may have looked in the wrong years.
 
 Collections also open over time. For a blocked source, note the date to check again.
 

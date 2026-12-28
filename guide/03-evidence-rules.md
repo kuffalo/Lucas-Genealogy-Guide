@@ -10,6 +10,24 @@ These rules matter more than anything else here. The short version is in [starte
 
 Without fixed labels an agent slides into "probably", "appears to be" and "is believed to", and after a few edits those turn into facts.
 
+A label covers **one step**. If the link from a man to his father is Confirmed, but the link below it is only Likely, the father is well proved as that man's father and still only likely to be your ancestor. Say so when you report it.
+
+## What moves a label
+
+| From | To | What it takes |
+|---|---|---|
+| Hypothesis | Likely | A source that points to it, and a row in `doubts.md` |
+| Likely | Confirmed | A record that names both generations, seen by the curator, with details that fit no one else. If it is the only record, a blind second reading too |
+| Any | Lower | A doubt that can't be answered. This needs no permission |
+
+A long search that finds nothing against a link doesn't confirm it. Nor does the number of trees that agree.
+
+## What relatives know
+
+A story handed down is a Hypothesis until a record supports it. What a relative saw or lived through is evidence: they visited the grave, or grew up in the house. Label that **Confirmed (family)**, and give it a source number with the kind Told. If the person is living, describe them by relationship, not by name.
+
+Memory is strong on who belonged to whom and weak on dates.
+
 ## A parent-child link needs two answers
 
 1. Does a record name both the parent and the child?
@@ -25,6 +43,7 @@ A marriage entry that says "Mateo, son of Luis Sample" answers the first questio
 | Copy | Written later from the original, such as a certificate | Often, but the original is better |
 | Index | Names pulled out of records | No. It points to the record |
 | Compiled | A family book, chart or online tree | No, however many agree |
+| Told | What a relative knows first hand | Yes, as Confirmed (family) |
 
 An agent treats clean text as more reliable than a blurred page. In genealogy it's usually the other way round.
 
@@ -40,6 +59,8 @@ For each Likely link, write in `doubts.md` what record would prove it wrong, the
 
 Example (invented): you think Rosa Example, born about 1895, is the daughter of Carlos. It would break if Carlos and his wife had a daughter Rosa who died as a baby, or if another Carlos lived in the same village. Search the burials and the other families before you search for more support.
 
+Write down what you find against the link as well as for it. A `doubts.md` that only holds good news hasn't been used.
+
 ## Same name, different person
 
 Check age, place, spouse, children and occupation, then look for a second person of that name nearby. Small places reused the same few names. Put everyone you rule out in `namesakes.md`, or a later session will find them again and get excited again.
@@ -47,6 +68,15 @@ Check age, place, spouse, children and occupation, then look for a second person
 ## When records disagree
 
 Keep both versions. Say which is more reliable and why. A date written that week usually beats one remembered forty years later. A record also disagrees with itself sometimes, and that is worth writing down too.
+
+## When a value is corrected
+
+A wrong birth year does damage beyond its own cell. It decided which years were searched, and which people were turned away because their age didn't fit. When you correct a name, date or place:
+
+1. Search all the files for the old value.
+2. For each search that used it, decide whether the result still holds or must be run again.
+3. Look for anyone who was ruled in or out because of it.
+4. Log what you decided.
 
 ## Don't build on a guess
 

@@ -17,6 +17,18 @@ Then it chooses the label. The search agent's own label is only a suggestion.
 
 If there are too many finds to check them all, check the ones that carry links, and say in the report which weren't checked.
 
+Before calling anything new, search `evidence/` and `sources.md` for it. Agents often bring back a page you filed months ago under another name.
+
+## Big claims wait for you
+
+Some changes alter who your family is. The curator prepares them, and you say yes or no before they are committed:
+
+- a link raised to Confirmed
+- an ancestor added, removed or renamed
+- a person ruled out
+
+`python3 check.py --claims` lists those made since the last commit. For each one you get a page with what the record says, what speaks against it, the blind reading and the image. Lowering a label or adding a doubt needs no approval, because being more careful shouldn't have to wait.
+
 ## File
 
 Do it in this order, so that a session cut off halfway leaves the least mess:
@@ -29,7 +41,8 @@ Do it in this order, so that a session cut off halfway leaves the least mess:
 6. Add godparents and witnesses to `sponsors.md`.
 7. Add anyone ruled out to `namesakes.md`.
 8. Update `leads.md`: close what is answered, add what is new.
-9. Run `python3 check.py`.
+9. If a value was corrected, [follow the old one](03-evidence-rules.md#when-a-value-is-corrected) through every file.
+10. Run `python3 check.py`.
 
 ## The checker
 
@@ -39,6 +52,7 @@ The starter's `check.py` reads the tables and stops when they contradict each ot
 - a parent whose child isn't in the tree
 - a Confirmed link with no original or copy that someone has seen
 - "several records" resting on copies of one record
+- a Confirmed link with no blind reading behind its one record
 - a Likely link with no source, or with nothing in `doubts.md`
 - a guess that rests on another guess
 - an empty index search with no test
@@ -47,6 +61,14 @@ The starter's `check.py` reads the tables and stops when they contradict each ot
 - a parent who was too young, or someone who died before they were born
 
 It can't tell whether a reading is right. It does catch the slips that build up when an agent edits fifteen tables over many weeks. When a new kind of slip gets through, have the agent add a check for it.
+
+It also has three lists to ask for:
+
+| Command | Shows |
+|---|---|
+| `python3 check.py --weak` | Likely links, ranked by how many people rest on them |
+| `python3 check.py --claims` | Big claims made since the last commit |
+| `python3 check.py --sponsors` | Surnames that come back among godparents and witnesses |
 
 Try it on the [example family](../example/): `python3 starter/check.py example`.
 
